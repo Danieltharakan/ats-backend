@@ -9,7 +9,31 @@ const { notFound, errorHandler } = require('./middleware/error');
 connectDB();
 const app = express();
 
-app.use(cors({ origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(',') }));
+const DEFAULT_ORIGINS = [
+  'http://localhost:5173',
+  'https://ats-frontend.vercel.app',
+  'https://ats-frontend-mcj7n4x27-daniel-t-cs-projects.vercel.app',
+];
+const envOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+const allowedOrigins = new Set([...DEFAULT_ORIGINS, ...envOrigins]);
+const vercelPreviewRe = /^https:\/\/ats-frontend(?:-[a-z0-9]+)?-daniel-t-cs-projects\.vercel\.app$/i;
+
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      if (!origin) return cb(null, true);
+      const clean = origin.replace(/\/+$/, '');
+      if (allowedOrigins.has(clean) || vercelPreviewRe.test(clean)) return cb(null, true);
+      const err = new Error(`CORS blocked for origin: ${origin}`);
+      err.status = 403;
+      return cb(err);
+    },
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(morgan('dev'));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
