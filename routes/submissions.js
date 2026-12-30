@@ -1,0 +1,10 @@
+const r = require('express').Router();
+const c = require('../controllers/submissionController');
+const upload = require('../middleware/upload');
+const { protect, authorize } = require('../middleware/auth');
+r.use(protect);
+r.get('/me', authorize('trainee'), c.mine);
+r.post('/task/:taskId', authorize('trainee'), upload.array('files', 8), c.submit);
+r.get('/', authorize('admin', 'trainer'), c.list);
+r.put('/:id/review', authorize('admin', 'trainer'), c.review);
+module.exports = r;

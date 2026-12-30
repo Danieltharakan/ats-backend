@@ -1,0 +1,10 @@
+const r = require('express').Router();
+const c = require('../controllers/notificationController');
+const { protect, authorize } = require('../middleware/auth');
+r.use(protect);
+r.get('/', c.inbox);
+r.get('/sent', authorize('admin', 'trainer'), c.sent);
+r.post('/', authorize('admin', 'trainer'), c.send);
+r.put('/:id/read', c.markRead);
+r.delete('/:id', authorize('admin', 'trainer'), c.remove);
+module.exports = r;
